@@ -1,11 +1,12 @@
 student_id,subject,topic,quiz_score,total_questions,study_hours
-S001,Mathematics,Algebra,18,20,3
-S001,Mathematics,Trigonometry,9,20,2
+S001,Mathematics,Algebra,18,20,3.0
+S001,Mathematics,Trigonometry,9,20,2.0
 S001,Physics,Mechanics,14,20,2.5
-S001,Chemistry,Organic Chemistry,8,20,1
-S001,Chemistry,Chemical Bonding,16,20,2
-S002,Mathematics,Algebra,15,20,2
-S002,Physics,Mechanics,18,20,3
-S002,Chemistry,Organic Chemistry,12,20,2
-S003,Mathematics,Trigonometry,7,20,1
-S003,Physics,Mechanics,11,20,2
+S001,Chemistry,Organic Chemistry,8,20,1.0
+S001,Chemistry,Chemical Bonding,16,20,2.0
+S002,Mathematics,Algebra,15,20,2.0
+S002,Physics,Mechanics,18,20,3.0
+S002,Chemistry,Organic Chemistry,12,20,2.0
+S003,Mathematics,Trigonometry,7,20,1.0
+S003,Physics,Mechanics,11,20,2.0
+S004,Physics,Optics,16,20,2.5

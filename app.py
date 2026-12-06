@@ -151,6 +151,7 @@ with st.sidebar:
             "Dashboard",
             "Performance",
             "Recommendations",
+            "Add Results",
             "About"
         ]
     )
@@ -467,7 +468,154 @@ elif page == "Recommendations":
 
 
 # ==========================================
-# 10. ABOUT PAGE
+# 10. ADD STUDENT RESULTS
+# ==========================================
+
+elif page == "Add Results":
+
+    render_header(
+        "Add Quiz Results",
+        "Enter academic results to update your performance analysis."
+    )
+
+    st.subheader("Student Information")
+
+    with st.form("quiz_results_form"):
+
+        student_id = st.text_input(
+            "Student ID",
+            placeholder="Example: S004"
+        ).strip().upper()
+
+        subject = st.text_input(
+            "Subject",
+            placeholder="Example: Physics"
+        ).strip()
+
+        topic = st.text_input(
+            "Topic",
+            placeholder="Example: Optics"
+        ).strip()
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            quiz_score = st.number_input(
+                "Quiz Score",
+                min_value=0,
+                value=0,
+                step=1
+            )
+
+        with col2:
+            total_questions = st.number_input(
+                "Total Questions",
+                min_value=1,
+                value=20,
+                step=1
+            )
+
+        study_hours = st.number_input(
+            "Study Hours",
+            min_value=0.0,
+            max_value=24.0,
+            value=2.0,
+            step=0.5
+        )
+
+        submitted = st.form_submit_button(
+            "Save Quiz Results",
+            use_container_width=True
+        )
+
+    if submitted:
+
+        if not student_id or not subject or not topic:
+
+            st.error("Please fill in all student and topic details.")
+
+        elif quiz_score > total_questions:
+
+            st.error(
+                "Quiz score cannot exceed total questions."
+            )
+
+        else:
+
+            file_path = "data/student_data.csv"
+
+            new_record = {
+                "student_id": student_id,
+                "subject": subject,
+                "topic": topic,
+                "quiz_score": quiz_score,
+                "total_questions": total_questions,
+                "study_hours": study_hours
+            }
+
+            try:
+
+                existing_data = pd.read_csv(file_path)
+
+                duplicate = (
+                    (existing_data["student_id"] == student_id) &
+                    (existing_data["subject"].str.lower() == subject.lower()) &
+                    (existing_data["topic"].str.lower() == topic.lower())
+                )
+
+                if duplicate.any():
+
+                    existing_data.loc[
+                        duplicate,
+                        [
+                            "quiz_score",
+                            "total_questions",
+                            "study_hours"
+                        ]
+                    ] = [
+                        quiz_score,
+                        total_questions,
+                        study_hours
+                    ]
+
+                    updated_data = existing_data
+
+                    st.info(
+                        "Existing topic result updated."
+                    )
+
+                else:
+
+                    updated_data = pd.concat(
+                        [
+                            existing_data,
+                            pd.DataFrame([new_record])
+                        ],
+                        ignore_index=True
+                    )
+
+                updated_data.to_csv(
+                    file_path,
+                    index=False
+                )
+
+                get_data.clear()
+
+                st.success(
+                    "Quiz results saved successfully!"
+                )
+
+                st.rerun()
+
+            except Exception as error:
+
+                st.error(
+                    f"Unable to save results: {error}"
+                )
+
+
+# ==========================================
+# 11. ABOUT PAGE
 # ==========================================
 
 elif page == "About":
@@ -537,7 +685,7 @@ elif page == "About":
 
 
 # ==========================================
-# 11. FOOTER
+# 12. FOOTER
 # ==========================================
 
 st.markdown(

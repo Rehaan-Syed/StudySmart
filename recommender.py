@@ -40,32 +40,65 @@ def generate_recommendation(row):
         return "Good performance. Continue regular revision."
 
 
+def generate_study_time(score):
+    if score < 40:
+        return 90
+    elif score < 60:
+        return 60
+    elif score < 80:
+        return 40
+    else:
+        return 20
+
+
 def generate_report(df):
     df = analyse_performance(df)
 
-    df["priority"] = df["percentage"].apply(assign_priority)
+    df["priority"] = df["percentage"].apply(
+        assign_priority
+    )
 
     df["recommendation"] = df.apply(
-        generate_recommendation, axis=1
+        generate_recommendation,
+        axis=1
+    )
+
+    df["suggested_minutes"] = df["percentage"].apply(
+        generate_study_time
     )
 
     return df.sort_values(
-        by="percentage", ascending=True
+        by="percentage",
+        ascending=True
     )
 
 
-if __name__ == "__main__":
-    data = load_student_data()
+def generate_study_plan(df, max_topics=5):
+    if df.empty:
+        return pd.DataFrame()
 
-    report = generate_report(data)
+    report = generate_report(df)
 
-    print("\n========== STUDYSMART PERFORMANCE REPORT ==========\n")
+    plan = report[
+        report["percentage"] < 80
+    ].head(max_topics).copy()
 
-    for _, row in report.iterrows():
-        print(f"Student: {row['student_id']}")
-        print(f"Subject: {row['subject']}")
-        print(f"Topic: {row['topic']}")
-        print(f"Score: {row['percentage']:.1f}%")
-        print(f"Priority: {row['priority']}")
-        print(f"Recommendation: {row['recommendation']}")
-        print("-" * 50)
+    plan["study_activity"] = plan["percentage"].apply(
+        lambda score:
+            "Relearn concepts and solve basic questions"
+            if score < 40
+            else "Revise concepts and practise questions"
+            if score < 60
+            else "Solve advanced questions and review mistakes"
+    )
+
+    return plan[
+        [
+            "subject",
+            "topic",
+            "percentage",
+            "priority",
+            "suggested_minutes",
+            "study_activity"
+        ]
+    ]
